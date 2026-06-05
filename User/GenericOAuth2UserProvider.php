@@ -78,10 +78,16 @@ class GenericOAuth2UserProvider extends Base implements UserProviderInterface
     public function getExtraAttributes()
     {
         if ($this->isUserCreationAllowed()) {
-            return array(
+            $attributes = array(
                 'is_ldap_user' => 1,
                 'disable_login_form' => 1,
             );
+
+            if ($this->configModel->get('notifications_enabled', 0) == 1) {
+                $attributes['notifications_enabled'] = 1;
+            }
+
+            return $attributes;
         }
 
         return array();
