@@ -4,6 +4,7 @@ namespace Kanboard\Plugin\OAuth2\User;
 
 use Kanboard\Core\Base;
 use Kanboard\Core\User\UserProviderInterface;
+use Kanboard\Core\Security\Role;
 use Pimple\Container;
 
 /**
@@ -121,7 +122,24 @@ class GenericOAuth2UserProvider extends Base implements UserProviderInterface
      */
     public function getRole()
     {
-        return '';
+        if (empty($this->configModel->get('oauth2_key_role'))) {
+            return '';
+        }
+
+        $userRoles = $this->getKey('oauth2_key_role');
+
+        if (is_string($userRoles)) {
+            $userRoles = explode(',', $userRoles);
+        }
+        $userRoles = array_map('trim', $userRoles);
+
+        if (in_array(Role::APP_ADMIN, $userRoles)) {
+            return Role::APP_ADMIN;
+        } elseif (in_array(Role::APP_MANAGER, $userRoles)) {
+            return Role::APP_MANAGER;
+        }
+
+        return Role::APP_USER;
     }
 
     /**
