@@ -56,6 +56,11 @@
     <?= $this->form->text('oauth2_custom_group', $values) ?>
     <p class="form-help"><?= t('Use a comma to enter multiple useable groups: group1,group2 (The referenced groups are handled as external, so existing groups might not work as expected)') ?></p>
 
+    <?= $this->form->label(t('Role Key'), 'oauth2_key_role') ?>
+    <?= $this->form->text('oauth2_key_role', $values) ?>
+    <p class="form-help"><?= t('Map application role from claim, leave empty when no mapping is wanted. Claim can be a string or array, highest role will be mapped. Available roles: app-admin, app-manager, app-user. Defaults to app-user when no match is found.') ?>
+    <br/><?= t('Be careful that this claim exists and is properly populated (check if you might need additional scopes for the claim) or you might lock yourself out if you have no local admin accounts!') ?></p>
+
     <?= $this->form->label(t('Custom Login Text'), 'oauth2_custom_login_text') ?>
     <?= $this->form->text('oauth2_custom_login_text', $values) ?>
     <p class="form-help"><?= t('Enter the text you would prefer to see rather than the default "OAuth2 login".') ?></p>
