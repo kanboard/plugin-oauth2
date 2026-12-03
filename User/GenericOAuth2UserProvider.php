@@ -233,49 +233,6 @@ class GenericOAuth2UserProvider extends Base implements UserProviderInterface
         return $filteredGroups;
     }
 
-    /**
-     * Return true if the account creation is allowed according to the settings
-     *
-     * @access public
-     * @param array $profile
-     * @return bool
-     */
-    public function isAccountCreationAllowed(array $profile)
-    {
-        if ($this->isUserCreationAllowed()) {
-            $domains = $this->configModel->get('oauth2_email_domains');
-
-            if (! empty($domains)) {
-                return $this->validateDomainRestriction($profile, $domains);
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Validate domain restriction
-     *
-     * @access private
-     * @param  array  $profile
-     * @param  string $domains
-     * @return bool
-     */
-    public function validateDomainRestriction(array $profile, $domains)
-    {
-        foreach (explode(',', $domains) as $domain) {
-            $domain = trim($domain);
-
-            if (strpos($profile['email'], $domain) > 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     protected function getKey($key)
     {
         if($this->configModel->get('oauth2_split_keys') == 1) {
