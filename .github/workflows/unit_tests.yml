@@ -4,18 +4,23 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
   Sqlite:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Kanboard repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: kanboard/kanboard
+        persist-credentials: false
     - name: Checkout Plugin repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: plugins/OAuth2
+        persist-credentials: false
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress --no-suggest
     - name: Unit tests with Sqlite
@@ -25,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:9.4
+        image: postgres:9.4@sha256:42a7a6a647a602efa9592edd1f56359800d079b93fa52c5d92244c58ac4a2ab9
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -39,26 +44,28 @@ jobs:
           --health-retries 5
     steps:
     - name: Checkout Kanboard repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: kanboard/kanboard
+        persist-credentials: false
     - name: Checkout Plugin repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: plugins/OAuth2
+        persist-credentials: false
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress --no-suggest
     - name: Unit tests with Postgres
       run: ./vendor/bin/phpunit -c tests/units.postgres.xml plugins/OAuth2/Test/
       env:
         DB_HOSTNAME: 127.0.0.1
-        DB_PORT: ${{ job.services.postgres.ports[5432] }}
+        DB_PORT: ${{ job.services.postgres.ports['5432'] }}
 
   MySQL:
     runs-on: ubuntu-latest
     services:
       mysql:
-        image: mysql:5.7
+        image: mysql:5.7@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
         env:
           MYSQL_ROOT_PASSWORD: "kanboard"
           MYSQL_DATABASE: "kanboard_unit_test"
@@ -73,13 +80,15 @@ jobs:
           --health-retries 10
     steps:
     - name: Checkout Kanboard repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: kanboard/kanboard
+        persist-credentials: false
     - name: Checkout Plugin repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: plugins/OAuth2
+        persist-credentials: false
     - name: Install dependencies
       run: composer install --prefer-dist --no-progress --no-suggest
     - name: Unit tests with MySQL
@@ -89,4 +98,4 @@ jobs:
         DB_USERNAME: kanboard
         DB_PASSWORD: kanboard
         DB_NAME: kanboard_unit_test
-        DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        DB_PORT: ${{ job.services.mysql.ports['3306'] }}
