@@ -40,6 +40,10 @@
     <?= $this->form->hidden('oauth2_account_creation', array('oauth2_account_creation' => 0)) ?>
     <?= $this->form->checkbox('oauth2_account_creation', t('Allow Account Creation'), 1, isset($values['oauth2_account_creation']) && $values['oauth2_account_creation'] == 1) ?>
 
+    <?= $this->form->label(t('Allow account creation only for these email domains'), 'oauth2_email_domains') ?>
+    <?= $this->form->text('oauth2_email_domains', $values) ?>
+    <p class="form-help"><?= t('Use a comma to enter multiple domains: domain1.tld, domain2.tld. The email domain must match exactly, and emails the provider marks as unverified are refused. Existing accounts are not affected.') ?></p>
+
     <?= $this->form->label(t('Groups Key'), 'oauth2_key_groups') ?>
     <?= $this->form->text('oauth2_key_groups', $values) ?>
     <p class="form-help"><?= t('Leave empty, when no group mapping is wanted') ?></p>
@@ -47,6 +51,10 @@
     <?= $this->form->label(t('Group Filter'), 'oauth2_key_group_filter') ?>
     <?= $this->form->text('oauth2_key_group_filter', $values) ?>
     <p class="form-help"><?= t('Use a comma to enter multiple useable groups: group1,group2') ?></p>
+
+    <?= $this->form->label(t('Allow account creation only for these groups'), 'oauth2_allowed_groups') ?>
+    <?= $this->form->text('oauth2_allowed_groups', $values) ?>
+    <p class="form-help"><?= t('Use a comma to enter multiple groups: group1,group2. Requires the Groups Key. Existing accounts are not affected.') ?></p>
 
     <?= $this->form->label(t('Automatically add user to a group'), 'oauth2_custom_group') ?>
     <?= $this->form->text('oauth2_custom_group', $values) ?>
