@@ -279,7 +279,7 @@ class GenericOAuth2UserProvider extends Base implements UserProviderInterface
 
         if (empty($groups)) {
             $this->logger->debug('OAuth2: '.$this->getUsername().' has no groups');
-            return array();
+            return $filteredGroups;
         }
 
         $this->logger->debug('OAuth2: '.$this->getUsername().' groups are '. join(',', $groups));
