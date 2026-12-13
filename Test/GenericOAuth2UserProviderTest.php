@@ -188,6 +188,15 @@ class GenericOAuth2UserProviderTest extends Base
         $this->assertSame(array('staff', 'ops'), $user->getExternalGroupIds());
     }
 
+    public function testGetExternalGroupIdsKeepsCustomGroupsWithoutProviderGroups()
+    {
+        $this->configure(array('oauth2_key_groups' => 'groups', 'oauth2_custom_group' => 'staff'));
+
+        $this->assertSame(array('staff'), $this->user(array())->getExternalGroupIds());
+        $this->assertSame(array('staff'), $this->user(array('groups' => array()))->getExternalGroupIds());
+        $this->assertSame(array('staff'), $this->user(array('groups' => array(array('name' => 'qa'))))->getExternalGroupIds());
+    }
+
     public function testSynchronizeAppliesRestrictionsToNewAccountsOnly()
     {
         $schemaHandler = new SchemaHandler($this->container);
