@@ -51,6 +51,12 @@ Copy those values in the Kanboard's settings.
 - **Name Key**: Key used to fetch the full name
 - **Email Key**: Key used to fetch the user email
 - **User ID Key**: Key used to fetch the unique user ID
+- **Use composite keys?**: Read a `.` in a key as a path into nested objects, so that
+  `realm_access.roles` reads `roles` inside `realm_access`. Off by default: the key is then
+  looked up as written.
+- **Automatically add user to a group**: Comma-separated list of groups that OAuth2 users are
+  added to at login. They are handled as external groups.
+- **Custom Login Text**: Text of the link on the login page, instead of "OAuth2 login"
 
 Notes
 -----
@@ -79,6 +85,19 @@ failed" and the reason is written to the Kanboard log.
 
 These settings only apply when a new account would be created. Existing accounts linked to
 an OAuth2 user, and accounts that users link themselves from their profile, are not affected.
+
+Upgrading from 1.0.x
+--------------------
+
+Two settings behave differently from version 1.1.0:
+
+- **Keys with a dot**: version 1.0.x always read a `.` in a key as a path into nested objects.
+  This now happens only when **Use composite keys?** is checked. If one of your keys contains a
+  dot, such as `realm_access.roles`, check it after upgrading. Otherwise the username, name,
+  email or groups read from that key are empty.
+- **Email domains**: version 1.0.x showed the **Allow account creation only for those domains**
+  setting but never applied it. It is now enforced. If you saved a value there, new accounts are
+  created only for those exact domains. Clear the field to allow every domain.
 
 Examples
 --------
