@@ -60,6 +60,26 @@ If "Allow Account Creation" checkbox is checked, anyone who goes to the login pa
 their account created. No need to create the user in Kanboard or to use the "Invite people" 
 link in the users area.
 
+### Restricting account creation
+
+With a public provider such as GitHub, Discord, Slack or a public Gitea instance, enabling
+account creation without a restriction lets anyone with an account there into Kanboard.
+Two optional settings limit who gets an account:
+
+- **Allow account creation only for these email domains**: comma-separated list, such as
+  `example.com, example.org`. The domain of the user's email must match one of them exactly:
+  subdomains must be listed separately. If the provider returns an `email_verified` claim that
+  is not true, the account is not created.
+- **Allow account creation only for these groups**: comma-separated list of group names.
+  The user must belong to at least one of them, as returned by the provider under the
+  **Groups Key**, which must be set.
+
+When both are set, the user must pass both. A refused user sees "External authentication
+failed" and the reason is written to the Kanboard log.
+
+These settings only apply when a new account would be created. Existing accounts linked to
+an OAuth2 user, and accounts that users link themselves from their profile, are not affected.
+
 Examples
 --------
 
