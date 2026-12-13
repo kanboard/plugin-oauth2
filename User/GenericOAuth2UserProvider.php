@@ -239,17 +239,19 @@ class GenericOAuth2UserProvider extends Base implements UserProviderInterface
             $key   = explode('.', $this->configModel->get($key));
             $value = $this->userData;
             foreach ($key as $k) {
+                if (! is_array($value) || ! isset($value[$k])) {
+                    return '';
+                }
                 $value = $value[$k];
             }
-            return ! empty($key) && isset($value) ? $value : '';
+            return $value;
         } else {
             $key = $this->configModel->get($key);
             if(empty($key)) {
                 return '';
             }
 
-            $value = $this->userData[$key];
-            return isset($value) ? $value : '';
+            return isset($this->userData[$key]) ? $this->userData[$key] : '';
         }
     }
 }

@@ -3,6 +3,7 @@
 namespace Kanboard\Plugin\OAuth2\Auth;
 
 use Kanboard\Core\Base;
+use Kanboard\Core\Http\ClientException;
 use Kanboard\Core\Security\OAuthAuthenticationProviderInterface;
 use Kanboard\Plugin\OAuth2\User\GenericOAuth2UserProvider;
 
@@ -59,12 +60,20 @@ class GenericOAuth2Provider extends Base implements OAuthAuthenticationProviderI
     {
         $profile = $this->getProfile();
 
-        if (! empty($profile)) {
-            $this->userInfo = new GenericOAuth2UserProvider($this->container, $profile);
-            return true;
+        if (empty($profile)) {
+            return false;
         }
 
-        return false;
+        $user = new GenericOAuth2UserProvider($this->container, $profile);
+        $externalId = $user->getExternalId();
+
+        if (! is_scalar($externalId) || empty($externalId)) {
+            $this->logger->error(__METHOD__.': The user profile has no user ID, check the "User ID Key" setting');
+            return false;
+        }
+
+        $this->userInfo = $user;
+        return true;
     }
 
     /**
@@ -123,15 +132,27 @@ class GenericOAuth2Provider extends Base implements OAuthAuthenticationProviderI
     {
         $token = $this->getService()->getAccessToken($this->code);
 
+        if (empty($token)) {
+            $this->logger->error(__METHOD__.': Unable to get an access token from '.$this->getOAuthTokenUrl());
+            return array();
+        }
+
         if (DEBUG) {
-            $this->logger->debug(__METHOD__.': Got access token: '.(empty($token) ? 'No' : 'Yes'));
             $this->logger->debug(__METHOD__.': Fetch user profile from '.$this->getUserAPiUrl());
         }
 
-        return $this->httpClient->getJson(
-            $this->getUserAPiUrl(),
-            array($this->getService()->getAuthorizationHeader())
-        );
+        try {
+            $profile = $this->httpClient->getJson(
+                $this->getUserAPiUrl(),
+                array($this->getService()->getAuthorizationHeader()),
+                true
+            );
+        } catch (ClientException $e) {
+            $this->logger->error(__METHOD__.': Unable to fetch the user profile: '.$e->getMessage());
+            return array();
+        }
+
+        return is_array($profile) ? $profile : array();
     }
 
     /**
